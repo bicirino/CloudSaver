@@ -1,27 +1,58 @@
-// Cria uma função assíncrona (executa em segundo plano) para copiar o comando de código 
-async function copyCode(button) {
+async function copiarParaAreaDeTransferencia(texto) {
+    if (navigator.clipboard?.writeText) {
+        try {
+            await navigator.clipboard.writeText(texto);
+            return true;
+        } catch {
+            // Continua para o fallback abaixo (contexto não seguro ou permissão negada).
+        }
+    }
 
-    // Localiza o elemento pai mais próximo com a classe 'comando' e, em seguida, procura o elemento <code> dentro dele 
+    const textarea = document.createElement('textarea');
+    textarea.value = texto;
+    textarea.setAttribute('readonly', '');
+    textarea.style.position = 'fixed';
+    textarea.style.left = '-9999px';
+    document.body.appendChild(textarea);
+    textarea.select();
+
+    try {
+        return document.execCommand('copy');
+    } catch {
+        return false;
+    } finally {
+        document.body.removeChild(textarea);
+    }
+}
+
+async function copyCode(button) {
     const container = button.closest('.comando');
     const codeElement = container?.querySelector('code');
 
-    // Se o elemento <code> não for encontrado, exibe um erro no console 
     if (!codeElement) {
         console.error('Não foi possível localizar o comando para copiar.');
         return;
     }
 
-    // Tenta copiar o texto do elemento <code> para a área de transferência
-    try {
-        await navigator.clipboard.writeText(codeElement.innerText);
-        container.classList.remove('is-copiado');
-        void container.offsetWidth;
-        container.classList.add('is-copiado');
-    } catch (error) {
-        console.error('Erro ao copiar:', error);
+    const texto = codeElement.innerText.trim();
+    if (!texto) {
+        console.error('Comando vazio; nada para copiar.');
+        return;
+    }
+
+    const copiou = await copiarParaAreaDeTransferencia(texto);
+    if (!copiou) {
+        console.error('Erro ao copiar comando para a área de transferência.');
         button.setAttribute('aria-label', 'Erro ao copiar comando');
         button.setAttribute('title', 'Erro ao copiar comando');
+        return;
     }
+
+    button.setAttribute('aria-label', 'Comando copiado');
+    button.setAttribute('title', 'Comando copiado');
+    container.classList.remove('is-copiado');
+    void container.offsetWidth;
+    container.classList.add('is-copiado');
 }
 
 // Função para formatar o valor em USD 
@@ -492,6 +523,12 @@ async function enviarAnalise(event) {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('.copy-bottom').forEach((button) => {
+        button.addEventListener('click', () => {
+            copyCode(button);
+        });
+    });
+
     const form = document.getElementById('form-analise');
     form?.addEventListener('submit', enviarAnalise);
 
