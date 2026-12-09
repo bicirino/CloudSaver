@@ -440,13 +440,25 @@ code {
 
 
 
-.tutorial-steps strong {
+.tutorial-steps li > strong {
 
     display: block;
 
     margin-bottom: 3px;
 
     color: var(--blue);
+
+}
+
+.tutorial-steps span strong {
+
+    display: inline;
+
+    margin-bottom: 0;
+
+    color: inherit;
+
+    font-weight: 600;
 
 }
 
@@ -1533,8 +1545,17 @@ code {
     font-size: 11px;
 }
 
-.tutorial-steps strong {
+.tutorial-steps li > strong {
+    display: block;
+    margin-bottom: 3px;
     color: #1f2937;
+    font-weight: 600;
+}
+
+.tutorial-steps span strong {
+    display: inline;
+    margin-bottom: 0;
+    color: inherit;
     font-weight: 600;
 }
 
